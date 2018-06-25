@@ -1,0 +1,105 @@
+## Server setup ##
+
+* Install caddy according to: https://www.digitalocean.com/community/tutorials/how-to-host-a-website-with-caddy-on-ubuntu-16-04
+* more notes here: https://github.com/mholt/caddy/tree/master/dist/init/linux-systemd
+* install node (via PPA route) & npm: https://www.digitalocean.com/community/tutorials/how-to-install-node-js-on-ubuntu-16-04
+* install yarn: https://yarnpkg.com/lang/en/docs/install/#linux-tab
+* install node-gyp globally (otherwise it doesn't build properly): `sudo npm install -g node-gyp` (there may be other issues w/ missing deps that need to be built)
+
+Create user for the application `sudo adduser app --disabled-password`
+* `sudo usermod -a -G www-data app`
+* `sudo usermod -a -G www-data ubuntu`
+
+* `sudo mkdir /var/www`
+* `sudo chown -R www-data:www-data /var/www`
+* `sudo chmod -R g+rwX /var/www`
+
+* `sudo mkdir /salcc`
+* `sudo mkdir /salcc/tilesets`
+* `sudo chown -R app:www-data /salcc`
+
+On the remote machine
+* `sudo chown -R app:www-data /tilesets`   (TODO: there needs to be a better way!)
+
+Copy up tiles from local machine:
+* `scp salcc_id.mbtiles salcc:/tmp`
+* `scp blueprint_2_1.mbtiles salcc:/tmp`
+
+Copy up feature data from local machine:
+* `scp data.zip salcc:/tmp`
+
+
+then on remote machine:
+* `sudo mv data.zip /var/www`
+* `sudo chown app:www-data data.zip`
+* `sudo su app`
+* `unzip data.zip`
+* `rm data.zip`
+* `mv /tmp/*.mbtiles /salcc/tilesets`
+
+
+
+
+Put this in /etc/caddy/Caddyfile:
+
+```
+m.blueprint.salcc.databasin.org {
+    root /var/www
+    gzip
+    tls bcward@consbio.org
+
+    proxy /services localhost:8000 {
+        transparent
+    }
+}
+```
+
+
+
+* Install go 1.8 according to the installation instructions on the Golang site.
+* as ubuntu user: `cd /opt` 
+* `sudo mkdir go`
+* `sudo chown -R app:www-data go`
+* `sudo su app`
+* make directories: go/src, go/pkg, go/bin
+* make directory go/src/github.com/consbio and cd to that dir
+* `git clone https://github.com/consbio/mbtileserver`
+* cd into that repo, and `go build .`
+
+* as ubuntu user, create systemd config file: `/etc/systemd/system/mbtilserver.service:
+
+```
+[Unit]
+Description=MBTileserver
+Documentation=https://github.com/consbio/mbtileserver
+After=network-online.target
+Wants=network-online.target systemd-networkd-wait-online.service
+
+[Service]
+Restart=on-abnormal
+
+; User and group the process will run as.
+User=www-data
+Group=www-data
+
+WorkingDirectory=/opt/go/src/github.com/consbio/mbtileserver
+ExecStart=/opt/go/src/github.com/consbio/mbtileserver/mbtileserver -p 8000 -d /salcc/tilesets
+ExecReload=/bin/kill -USR1 $MAINPID
+
+[Install]
+WantedBy=multi-user.target
+```
+
+then make sure it works: 
+* `sudo service mbtileserver start`
+* `sudo service mbtileserver status`
+
+
+
+* `git clone https://bitbucket.org/databasin/salcc-mobile-dev.git` and `cd salcc-mobile-dev`
+* `yarn`
+
+
+### To Build and deploy ###
+* `sudo su app`
+* `yarn deploy`
