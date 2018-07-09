@@ -94,10 +94,12 @@ then make sure it works:
 * `sudo service mbtileserver start`
 * `sudo service mbtileserver status`
 
-
-
-* `git clone https://bitbucket.org/databasin/salcc-mobile-dev.git` and `cd salcc-mobile-dev`
-* `yarn`
+### Get repository setup
+* add an SSH key to github to allow us to access repository, per instructions here: https://help.github.com/articles/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent/#generating-a-new-ssh-key
+* copy the key to github: https://help.github.com/articles/adding-a-new-ssh-key-to-your-github-account/
+* Note: `pbcopy` is not available, so use `cat .ssh/id_rsa.pub` and copy the contents to the key field in github
+* `git clone git@github.com:consbio/salcc_blueprint2.git` and `cd salcc_blueprint2`
+* `yarn install`
 
 
 ### To Build and deploy ###
