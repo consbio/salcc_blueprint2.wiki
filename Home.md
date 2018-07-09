@@ -30,9 +30,10 @@ Copy up feature data from local machine:
 
 
 then on remote machine:
-* `sudo mv data.zip /var/www`
+* `sudo mv /tmp/data.zip /var/www`
 * `sudo chown app:www-data data.zip`
 * `sudo su app`
+* delete old data if needed: `rm -rf data/*`
 * `unzip data.zip`
 * `rm data.zip`
 * `mv /tmp/*.mbtiles /salcc/tilesets`
