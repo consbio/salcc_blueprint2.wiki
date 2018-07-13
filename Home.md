@@ -56,7 +56,6 @@ m.blueprint.salcc.databasin.org {
 ```
 
 
-
 * Install go 1.8 according to the installation instructions on the Golang site.
 * as ubuntu user: `cd /opt` 
 * `sudo mkdir go`
@@ -106,3 +105,10 @@ then make sure it works:
 ### To Build and deploy ###
 * `sudo su app`
 * `yarn deploy`
+
+
+
+### TODO: cleanup and integrate above ###
+Mount the second disk per instructions here:
+https://scottlinux.com/2017/04/28/how-to-add-a-second-disk-to-an-ec2-instance-in-aws/
+
