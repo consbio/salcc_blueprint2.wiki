@@ -22,7 +22,7 @@ Create user for the application `sudo adduser app --disabled-password`
 ### Install mapbox GL renderer
 Install a bunch of dependencies:
 * `sudo apt-get install make automake gcc build-essential g++ cpp libc6-dev libstdc++6 man-db autoconf pkg-config zlib1g-dev libcairo2-dev libgles2-mesa-dev libgbm-dev libllvm3.9 libprotobuf-dev libxxf86vm-dev xvfb`
-* `sudo apt install mesa-common-dev`
+* `sudo apt install mesa-common-dev libgl1-mesa-dev`
 
 * install ruby: `sudo apt install ruby`
 * install cmake: `sudo apt install cmake`
