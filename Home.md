@@ -22,6 +22,7 @@ Create user for the application `sudo adduser app --disabled-password`
 ### Install mapbox GL renderer
 * install ruby: `sudo apt install ruby`
 * install cmake: `sudo apt install cmake`
+* `sudo gem install xcpretty`
 * as `app` in `~`, `git clone git@github.com:consbio/mapbox-gl-static-render.git`
 * `cd mapbox-gl-static-render`
 * `npm install @mapbox/mapbox-gl-native`
