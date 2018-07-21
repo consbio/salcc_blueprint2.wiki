@@ -6,6 +6,7 @@
 * install yarn: https://yarnpkg.com/lang/en/docs/install/#linux-tab
 * install node-gyp globally (otherwise it doesn't build properly): `sudo npm install -g node-gyp` (there may be other issues w/ missing deps that need to be built)
 
+
 Create user for the application `sudo adduser app --disabled-password`
 * `sudo usermod -a -G www-data app`
 * `sudo usermod -a -G www-data ubuntu`
@@ -13,13 +14,25 @@ Create user for the application `sudo adduser app --disabled-password`
 * `sudo mkdir /var/www`
 * `sudo chown -R www-data:www-data /var/www`
 * `sudo chmod -R g+rwX /var/www`
-
 * `sudo mkdir /salcc`
 * `sudo mkdir /salcc/tilesets`
 * `sudo chown -R app:www-data /salcc`
+* `sudo chown -R app:www-data /tilesets`   (TODO: there needs to be a better way!)
+
+### Install mapbox GL renderer
+* install ruby: `sudo apt install ruby`
+* install cmake: `sudo apt install cmake`
+* as `app` in `~`, `git clone git@github.com:consbio/mapbox-gl-static-render.git`
+* `cd mapbox-gl-static-render`
+* `npm install @mapbox/mapbox-gl-native`
+* `yarn install`
+
+
+
+## Uploading data
 
 On the remote machine
-* `sudo chown -R app:www-data /tilesets`   (TODO: there needs to be a better way!)
+
 
 Copy up tiles from local machine:
 * `scp salcc_id.mbtiles salcc:/tmp`
