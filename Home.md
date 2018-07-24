@@ -19,9 +19,27 @@ Create user for the application `sudo adduser app --disabled-password`
 * `sudo chown -R app:www-data /salcc`
 * `sudo chown -R app:www-data /tilesets`   (TODO: there needs to be a better way!)
 
+### Configuration
+* `sudo su app`
+* `cd ~/salcc_blueprint2`
+* `mv production.env .env`
+
+### Install Flask and Gunicorn
+* `sudo su root`
+* `sudo apt-get install -y python3 python3-pip`
+* As `app` user
+* `cd ~/salcc_blueprint2`
+* `pipenv --three`
+* `pipenv install`
+* `pipenv shell`
+* verify that the application runs: `export FLASK_APP=api` and `flask run`.  Then from a new shell, `curl localhost:5000/report/I1`.  If this is unsuccessful, it will print an error message here and in the first shell.  If successful, Ctrl-C to kill it.
+* verify that gunicorn loads it properly: `gunicorn api:app -b 0.0.0.0:8001 --env DATA_DIR=/var/www/data`.  Test it on this new port.
+TODO: hook this up to supervisor / systemctl
+
+
 ### Install mapbox GL renderer
 Install a bunch of dependencies:
-* `sudo apt-get install make automake gcc build-essential g++ cpp libc6-dev libstdc++6 man-db autoconf pkg-config zlib1g-dev libcairo2-dev libgles2-mesa-dev libgbm-dev libllvm3.9 libprotobuf-dev libxxf86vm-dev xvfb`
+* `sudo apt-get install -y make automake gcc build-essential g++ cpp libc6-dev libstdc++6 man-db autoconf pkg-config zlib1g-dev libcairo2-dev libgles2-mesa-dev libgbm-dev libllvm3.9 libprotobuf-dev libxxf86vm-dev xvfb`
 * `sudo apt install mesa-common-dev libgl1-mesa-dev`
 
 * install ruby: `sudo apt install ruby`
