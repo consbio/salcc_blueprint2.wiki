@@ -1,7 +1,7 @@
 ## Server setup ##
 
 * Install caddy according to: https://www.digitalocean.com/community/tutorials/how-to-host-a-website-with-caddy-on-ubuntu-16-04
-* more notes here: https://github.com/mholt/caddy/tree/master/dist/init/linux-systemd
+* more notes here: https://github.com/mholt/caddy/tree/master/dist/init/linux-systemd   (this gets it setup with systemd; config copied below)
 * install node (via PPA route) & npm: https://www.digitalocean.com/community/tutorials/how-to-install-node-js-on-ubuntu-16-04
 * install yarn: https://yarnpkg.com/lang/en/docs/install/#linux-tab
 * install node-gyp globally (otherwise it doesn't build properly): `sudo npm install -g node-gyp` (there may be other issues w/ missing deps that need to be built)
@@ -22,7 +22,7 @@ Create user for the application `sudo adduser app --disabled-password`
 ### Configuration
 * `sudo su app`
 * `cd ~/salcc_blueprint2`
-* `mv production.env .env`
+* `mv .env.production .env`
 
 ### Install Flask and Gunicorn
 * `sudo su root`
@@ -89,6 +89,10 @@ m.blueprint.salcc.databasin.org {
     proxy /services localhost:8000 {
         transparent
     }
+
+    proxy /report localhost:8001 {
+        transparent
+    }
 }
 ```
 
@@ -131,6 +135,65 @@ then make sure it works:
 * `sudo service mbtileserver start`
 * `sudo service mbtileserver status`
 
+
+### Caddy Systemd config - in case you need it (setup per the instructions at the top)
+```
+[Unit]
+Description=Caddy HTTP/2 web server
+Documentation=https://caddyserver.com/docs
+After=network-online.target
+Wants=network-online.target systemd-networkd-wait-online.service
+
+[Service]
+Restart=on-failure
+StartLimitInterval=86400
+StartLimitBurst=5
+
+; User and group the process will run as.
+User=www-data
+Group=www-data
+
+; Letsencrypt-issued certificates will be written to this directory.
+Environment=CADDYPATH=/etc/ssl/caddy
+
+; Always set "-root" to something safe in case it gets forgotten in the Caddyfile.
+ExecStart=/usr/local/bin/caddy -log stdout -agree=true -conf=/etc/caddy/Caddyfile -root=/var/tmp
+ExecReload=/bin/kill -USR1 $MAINPID
+
+; Use graceful shutdown with a reasonable timeout
+KillMode=mixed
+KillSignal=SIGQUIT
+TimeoutStopSec=5s
+
+; Limit the number of file descriptors; see `man systemd.exec` for more limit settings.
+LimitNOFILE=1048576
+; Unmodified caddy is not expected to use more than that.
+LimitNPROC=64
+
+; Use private /tmp and /var/tmp, which are discarded after caddy stops.
+PrivateTmp=true
+; Use a minimal /dev
+PrivateDevices=true
+; Hide /home, /root, and /run/user. Nobody will steal your SSH-keys.
+ProtectHome=true
+; Make /usr, /boot, /etc and possibly some more folders read-only.
+ProtectSystem=full
+; … except /etc/ssl/caddy, because we want Letsencrypt-certificates there.
+;   This merely retains r/w access rights, it does not add any new. Must still be writable on the host!
+ReadWriteDirectories=/etc/ssl/caddy
+
+; The following additional security directives only work with systemd v229 or later.
+; They further retrict privileges that can be gained by caddy. Uncomment if you like.
+; Note that you may have to add capabilities required by any plugins in use.
+;CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+;AmbientCapabilities=CAP_NET_BIND_SERVICE
+;NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
+```
+
+
 ### Get repository setup
 * add an SSH key to github to allow us to access repository, per instructions here: https://help.github.com/articles/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent/#generating-a-new-ssh-key
 * copy the key to github: https://help.github.com/articles/adding-a-new-ssh-key-to-your-github-account/
@@ -141,8 +204,13 @@ then make sure it works:
 
 ### To Build and deploy ###
 * `sudo su app`
+* `cd ~/salcc_blueprint2`
 * `yarn deploy`
 
+
+### To restart caddy ###
+* `sudo service caddy restart`
+* then `sudo service caddy status` to make sure it came up correctly
 
 
 ### TODO: cleanup and integrate above ###
