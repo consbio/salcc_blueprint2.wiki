@@ -5,6 +5,26 @@
 * install node (via PPA route) & npm: https://www.digitalocean.com/community/tutorials/how-to-install-node-js-on-ubuntu-16-04
 * install yarn: https://yarnpkg.com/lang/en/docs/install/#linux-tab
 * install node-gyp globally (otherwise it doesn't build properly): `sudo npm install -g node-gyp` (there may be other issues w/ missing deps that need to be built)
+* `sudo apt-get install -y make automake gcc build-essential g++ cpp libc6-dev libstdc++6 man-db autoconf pkg-config zlib1g-dev libcairo2-dev libgles2-mesa-dev libgbm-dev libllvm3.9 libprotobuf-dev libxxf86vm-dev xvfb mesa-common-dev libgl1-mesa-dev`  (required for mapbox gl)
+
+
+### Setup framebuffer (required for mapbox gl)
+Add Xvfb as a system service:
+* `sudo vim /etc/systemd/system/xvfb.service` with the following contents:
+```
+[Unit]
+Description=X Virtual Frame Buffer Service
+After=network.target
+
+[Service]
+ExecStart=/usr/bin/Xvfb :99 -screen 0 1024x768x24
+
+[Install]
+WantedBy=multi-user.target
+```
+make sure it runs properly:
+* `sudo service xvfb start`
+* `sudo service xvfb status`
 
 
 Create user for the application `sudo adduser app --disabled-password`
@@ -64,11 +84,11 @@ then make sure it works:
 * `sudo service flask start`
 * `sudo service flask status`
 
-### Install mapbox GL renderer
-Install a bunch of dependencies:
-* `sudo apt-get install -y make automake gcc build-essential g++ cpp libc6-dev libstdc++6 man-db autoconf pkg-config zlib1g-dev libcairo2-dev libgles2-mesa-dev libgbm-dev libllvm3.9 libprotobuf-dev libxxf86vm-dev xvfb`
-* `sudo apt install mesa-common-dev libgl1-mesa-dev`
+Note: this doesn't restart properly on server restart, so you have to `sudo service flask restart` it.
 
+
+
+### Install mapbox GL renderer
 * install ruby: `sudo apt install ruby`
 * install cmake: `sudo apt install cmake`
 * `sudo gem install xcpretty`
@@ -226,7 +246,7 @@ WantedBy=multi-user.target
 * copy the key to github: https://help.github.com/articles/adding-a-new-ssh-key-to-your-github-account/
 * Note: `pbcopy` is not available, so use `cat .ssh/id_rsa.pub` and copy the contents to the key field in github
 * `git clone git@github.com:consbio/salcc_blueprint2.git` and `cd salcc_blueprint2`
-* `yarn install`
+* `yarn install`  (note: this now installs mapbox gl and compiles from source, so it will take a LONG time)
 
 
 ### To Build and deploy ###
