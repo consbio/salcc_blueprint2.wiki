@@ -34,8 +34,35 @@ Create user for the application `sudo adduser app --disabled-password`
 * `pipenv shell`
 * verify that the application runs: `export FLASK_APP=api` and `flask run`.  Then from a new shell, `curl localhost:5000/report/I1`.  If this is unsuccessful, it will print an error message here and in the first shell.  If successful, Ctrl-C to kill it.
 * verify that gunicorn loads it properly: `gunicorn api:app -b 0.0.0.0:8001 --env DATA_DIR=/var/www/data`.  Test it on this new port.
-TODO: hook this up to supervisor / systemctl
+* as ubuntu user, `sudo vim /etc/systemd/system/flask.service` with the following contents:
+```
+;NoNewPrivileges=true
 
+[Unit]
+Description=Flask SALCC Report server
+Documentation=https://github.com/consbio/salcc_blueprint2
+After=network-online.target
+Wants=network-online.target systemd-networkd-wait-online.service
+
+[Service]
+Restart=on-failure
+RestartSec=60
+
+; User and group the process will run as.
+User=app
+Group=www-data
+
+WorkingDirectory=/home/app/salcc_blueprint2
+EnvironmentFile=/home/app/salcc_blueprint2/.env.production
+ExecStart=/usr/local/bin/pipenv run gunicorn api:app -b 0.0.0.0:8001
+ExecReload=/bin/kill -USR1 $MAINPID
+
+[Install]
+WantedBy=multi-user.target
+```
+then make sure it works: 
+* `sudo service flask start`
+* `sudo service flask status`
 
 ### Install mapbox GL renderer
 Install a bunch of dependencies:
