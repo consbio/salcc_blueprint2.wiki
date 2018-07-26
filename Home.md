@@ -103,8 +103,15 @@ Verify that mapbox gl renderer got installed correctly:
 If you get this error:
 `Error: /lib/x86_64-linux-gnu/libz.so.1: version `ZLIB_1.2.9' not found`, see: https://github.com/lovell/sharp/issues/860
 
-Try `yarn add libvips --build-from-source`
-
+Possible solution (from [here](https://github.com/lovell/sharp/issues/892#issuecomment-357486662)):
+```
+wget https://zlib.net/fossils/zlib-1.2.9.tar.gz
+tar -zxvf zlib-1.2.9.tar.gz
+cd zlib-1.2.9.tar.gz
+./configure --prefix=/usr/local/zlib
+make
+sudo make install
+```
 
 
 ## Uploading data
@@ -262,9 +269,3 @@ WantedBy=multi-user.target
 ### To restart caddy ###
 * `sudo service caddy restart`
 * then `sudo service caddy status` to make sure it came up correctly
-
-
-### TODO: cleanup and integrate above ###
-Mount the second disk per instructions here:
-https://scottlinux.com/2017/04/28/how-to-add-a-second-disk-to-an-ec2-instance-in-aws/
-
