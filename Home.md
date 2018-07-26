@@ -43,7 +43,7 @@ Create user for the application `sudo adduser app --disabled-password`
 ### Configuration
 * `sudo su app`
 * `cd ~/salcc_blueprint2`
-* `mv .env.production .env`
+* `cp .env.example .env.production` and fill out variables.  Add `DISPLAY=:99`
 
 ### Install Flask and Gunicorn
 * `sudo su root`
@@ -139,7 +139,7 @@ Group=www-data
 
 WorkingDirectory=/home/app/salcc_blueprint2
 EnvironmentFile=/home/app/salcc_blueprint2/.env.production
-ExecStart=/home/app/salcc_blueprint2/node_modules/.bin/mbgl-server -t /home/app/salcc_blueprint2/tiles -p 8002
+ExecStart=/home/app/salcc_blueprint2/node_modules/.bin/mbgl-server -t /salcc/tilesets -p 8002
 ExecReload=/bin/kill -USR1 $MAINPID
 
 [Install]
