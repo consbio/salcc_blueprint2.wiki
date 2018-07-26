@@ -97,7 +97,10 @@ Note: this doesn't restart properly on server restart, so you have to `sudo serv
 * `npm install @mapbox/mapbox-gl-native`
 * `yarn install`
 
+Verify that mapbox gl renderer got installed correctly:
+`./node_modules/.bin/mbgl-server -t tiles`
 
+If it complains about an error loading `sharp`, try `npm install sharp --build-from-source`  (don't do this with yarn, it tries to install *everything* from source).
 
 ## Uploading data
 
