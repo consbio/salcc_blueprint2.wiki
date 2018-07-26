@@ -100,13 +100,14 @@ Note: this doesn't restart properly on server restart, so you have to `sudo serv
 Verify that mapbox gl renderer got installed correctly:
 `./node_modules/.bin/mbgl-server -t tiles`
 
-If it complains about an error loading `sharp`, try `npm install sharp --build-from-source`  (don't do this with yarn, it tries to install *everything* from source).
+If you get this error:
+`Error: /lib/x86_64-linux-gnu/libz.so.1: version `ZLIB_1.2.9' not found`, see: https://github.com/lovell/sharp/issues/860
+
+Try `yarn add libvips --build-from-source`
+
+
 
 ## Uploading data
-
-On the remote machine
-
-
 Copy up tiles from local machine:
 * `scp salcc_id.mbtiles salcc:/tmp`
 * `scp blueprint_2_1.mbtiles salcc:/tmp`
