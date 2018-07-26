@@ -26,6 +26,7 @@ make sure it runs properly:
 * `sudo service xvfb start`
 * `sudo service xvfb status`
 
+Note that the environment variable `DISPLAY=:99` needs to be set before starting up the `mbgl-server`.
 
 Create user for the application `sudo adduser app --disabled-password`
 * `sudo usermod -a -G www-data app`
@@ -98,7 +99,10 @@ Note: this doesn't restart properly on server restart, so you have to `sudo serv
 * `yarn install`
 
 Verify that mapbox gl renderer got installed correctly:
-`./node_modules/.bin/mbgl-server -t tiles`
+`./node_modules/.bin/mbgl-server -t tiles -p 8002`
+
+And hit it from a different ssh session:
+`curl http://localhost:8002/render`  (will return errors about missing fields)
 
 If you get this error:
 `Error: /lib/x86_64-linux-gnu/libz.so.1: version `ZLIB_1.2.9' not found`, see: https://github.com/lovell/sharp/issues/860
@@ -112,6 +116,38 @@ cd zlib-1.2.9.tar.gz
 make
 sudo make install
 ```
+
+This seems to be mostly obviated by order in which `sharp` is imported in `mbgl-renderer` and is fixed in later versions.
+
+* as ubuntu user, `sudo vim /etc/systemd/system/mbgl-server.service` with the following contents:
+```
+;NoNewPrivileges=true
+
+[Unit]
+Description=Mapbox GL server
+Documentation=https://github.com/consbio/mbgl-renderer
+After=network-online.target
+Wants=network-online.target systemd-networkd-wait-online.service
+
+[Service]
+Restart=on-failure
+RestartSec=60
+
+; User and group the process will run as.
+User=app
+Group=www-data
+
+WorkingDirectory=/home/app/salcc_blueprint2
+EnvironmentFile=/home/app/salcc_blueprint2/.env.production
+ExecStart=/home/app/salcc_blueprint2/node_modules/.bin/mbgl-server -t /home/app/salcc_blueprint2/tiles -p 8002
+ExecReload=/bin/kill -USR1 $MAINPID
+
+[Install]
+WantedBy=multi-user.target
+```
+then make sure it works: 
+* `sudo service mbgl-server start`
+* `sudo service mbgl-server status`
 
 
 ## Uploading data
