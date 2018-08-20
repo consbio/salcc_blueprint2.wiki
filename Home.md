@@ -241,7 +241,7 @@ WantedBy=multi-user.target
 
 ### setup mapbox GL renderer
 Verify that mapbox gl renderer got installed correctly:
-`./node_modules/.bin/mbgl-server -t tiles -p 8002`
+`./node_modules/.bin/mbgl-server -t /tiles -p 8002`
 
 And hit it from a different ssh session:
 `curl http://localhost:8002/render`  (will return errors about missing fields)
