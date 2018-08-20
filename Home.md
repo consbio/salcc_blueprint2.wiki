@@ -40,9 +40,13 @@ Create user for the application `sudo adduser app --disabled-password`
 * `sudo chown -R app:www-data /salcc`
 * `sudo chown -R app:www-data /tilesets`   (TODO: there needs to be a better way!)
 
-### Configuration
+
+### Project Repository and Configuration
 * `sudo su app`
-* `cd ~/salcc_blueprint2`
+* add an SSH key to github to allow us to access repository, per instructions here: https://help.github.com/articles/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent/#generating-a-new-ssh-key
+* copy the key to github: https://help.github.com/articles/adding-a-new-ssh-key-to-your-github-account/
+* Note: `pbcopy` is not available, so use `cat .ssh/id_rsa.pub` and copy the contents to the key field in github
+* `git clone git@github.com:consbio/salcc_blueprint2.git` and `cd salcc_blueprint2`
 * `cp .env.example .env.production` and fill out variables.  Add `DISPLAY=:99`
 
 ### Install Flask and Gunicorn
@@ -229,11 +233,7 @@ WantedBy=multi-user.target
 ```
 
 
-### Get repository setup
-* add an SSH key to github to allow us to access repository, per instructions here: https://help.github.com/articles/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent/#generating-a-new-ssh-key
-* copy the key to github: https://help.github.com/articles/adding-a-new-ssh-key-to-your-github-account/
-* Note: `pbcopy` is not available, so use `cat .ssh/id_rsa.pub` and copy the contents to the key field in github
-* `git clone git@github.com:consbio/salcc_blueprint2.git` and `cd salcc_blueprint2`
+
 * install cmake: `sudo apt install cmake` (required to build `mbgl-renderer`)
 * install ruby: `sudo apt install ruby`  (possibly not required?)
 * `sudo gem install xcpretty` (possibly not required)
