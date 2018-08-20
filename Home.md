@@ -89,65 +89,6 @@ Note: this doesn't restart properly on server restart, so you have to `sudo serv
 
 
 
-### Install mapbox GL renderer
-* install ruby: `sudo apt install ruby`
-* install cmake: `sudo apt install cmake`
-* `sudo gem install xcpretty`
-* as `app` in `~`, `git clone git@github.com:consbio/mapbox-gl-static-render.git`
-* `cd mapbox-gl-static-render`
-* `npm install @mapbox/mapbox-gl-native`
-* `yarn install`
-
-Verify that mapbox gl renderer got installed correctly:
-`./node_modules/.bin/mbgl-server -t tiles -p 8002`
-
-And hit it from a different ssh session:
-`curl http://localhost:8002/render`  (will return errors about missing fields)
-
-If you get this error:
-`Error: /lib/x86_64-linux-gnu/libz.so.1: version `ZLIB_1.2.9' not found`, see: https://github.com/lovell/sharp/issues/860
-
-Possible solution (from [here](https://github.com/lovell/sharp/issues/892#issuecomment-357486662)):
-```
-wget https://zlib.net/fossils/zlib-1.2.9.tar.gz
-tar -zxvf zlib-1.2.9.tar.gz
-cd zlib-1.2.9.tar.gz
-./configure --prefix=/usr/local/zlib
-make
-sudo make install
-```
-
-This seems to be mostly obviated by order in which `sharp` is imported in `mbgl-renderer` and is fixed in later versions.
-
-* as ubuntu user, `sudo vim /etc/systemd/system/mbgl-server.service` with the following contents:
-```
-;NoNewPrivileges=true
-
-[Unit]
-Description=Mapbox GL server
-Documentation=https://github.com/consbio/mbgl-renderer
-After=network-online.target
-Wants=network-online.target systemd-networkd-wait-online.service
-
-[Service]
-Restart=on-failure
-RestartSec=60
-
-; User and group the process will run as.
-User=app
-Group=www-data
-
-WorkingDirectory=/home/app/salcc_blueprint2
-EnvironmentFile=/home/app/salcc_blueprint2/.env.production
-ExecStart=/home/app/salcc_blueprint2/node_modules/.bin/mbgl-server -t /salcc/tilesets -p 8002
-ExecReload=/bin/kill -USR1 $MAINPID
-
-[Install]
-WantedBy=multi-user.target
-```
-then make sure it works: 
-* `sudo service mbgl-server start`
-* `sudo service mbgl-server status`
 
 
 ## Uploading data
@@ -293,7 +234,47 @@ WantedBy=multi-user.target
 * copy the key to github: https://help.github.com/articles/adding-a-new-ssh-key-to-your-github-account/
 * Note: `pbcopy` is not available, so use `cat .ssh/id_rsa.pub` and copy the contents to the key field in github
 * `git clone git@github.com:consbio/salcc_blueprint2.git` and `cd salcc_blueprint2`
+* install cmake: `sudo apt install cmake` (required to build `mbgl-renderer`)
+* install ruby: `sudo apt install ruby`  (possibly not required?)
+* `sudo gem install xcpretty` (possibly not required)
 * `yarn install`  (note: this now installs mapbox gl and compiles from source, so it will take a LONG time)
+
+### setup mapbox GL renderer
+Verify that mapbox gl renderer got installed correctly:
+`./node_modules/.bin/mbgl-server -t tiles -p 8002`
+
+And hit it from a different ssh session:
+`curl http://localhost:8002/render`  (will return errors about missing fields)
+
+As ubuntu user, `sudo vim /etc/systemd/system/mbgl-server.service` with the following contents:
+```
+;NoNewPrivileges=true
+
+[Unit]
+Description=Mapbox GL server
+Documentation=https://github.com/consbio/mbgl-renderer
+After=network-online.target
+Wants=network-online.target systemd-networkd-wait-online.service
+
+[Service]
+Restart=on-failure
+RestartSec=60
+
+; User and group the process will run as.
+User=app
+Group=www-data
+
+WorkingDirectory=/home/app/salcc_blueprint2
+EnvironmentFile=/home/app/salcc_blueprint2/.env.production
+ExecStart=/home/app/salcc_blueprint2/node_modules/.bin/mbgl-server -t /salcc/tilesets -p 8002
+ExecReload=/bin/kill -USR1 $MAINPID
+
+[Install]
+WantedBy=multi-user.target
+```
+then make sure it works: 
+* `sudo service mbgl-server start`
+* `sudo service mbgl-server status`
 
 
 ### To Build and deploy ###
