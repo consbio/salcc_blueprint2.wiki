@@ -286,3 +286,11 @@ then make sure it works:
 ### To restart caddy ###
 * `sudo service caddy restart`
 * then `sudo service caddy status` to make sure it came up correctly
+
+
+## Troubleshooting
+
+### Common error cases:
+if `xvfb` service is not running, `mbgl-server` will crash when it is requested to render an image.  If it crashes, the `flask` service will generate a server error condition and complain about response being disconnnected: `'Remote end closed connection without response'`
+
+*To fix*: start `xvfb` and restart `mbgl-server`
