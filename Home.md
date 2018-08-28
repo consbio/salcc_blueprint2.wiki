@@ -294,3 +294,9 @@ then make sure it works:
 if `xvfb` service is not running, `mbgl-server` will crash when it is requested to render an image.  If it crashes, the `flask` service will generate a server error condition and complain about response being disconnnected: `'Remote end closed connection without response'`
 
 *To fix*: start `xvfb` and restart `mbgl-server`
+
+### After reboot or start / stop of instance (as `ubuntu` user):
+* `sudo service mbtileserver restart`
+* `sudo service flask restart`
+* `sudo service xvfb restart`
+* `sudo service mbgl-server restart`
