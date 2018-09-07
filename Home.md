@@ -3,6 +3,7 @@
 ### Install dependencies
 
 * Install caddy according to: https://www.digitalocean.com/community/tutorials/how-to-host-a-website-with-caddy-on-ubuntu-16-04
+* Make sure that `/etc/ssl/caddy` is readable by group (AFTER creating group below): `sudo chmod -R g+rwx /etc/ssl/caddy`
 * more notes here: https://github.com/mholt/caddy/tree/master/dist/init/linux-systemd   (this gets it setup with systemd; config copied below)
 * install node (via PPA route) & npm: https://www.digitalocean.com/community/tutorials/how-to-install-node-js-on-ubuntu-16-04
 * install yarn: https://yarnpkg.com/lang/en/docs/install/#linux-tab
